@@ -5,6 +5,7 @@ services:
   scheduler:
     image: docker.arvancloud.ir/mcuadros/ofelia:latest
     container_name: backup-scheduler
+    restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     command: daemon --docker
@@ -16,6 +17,9 @@ services:
       context: .
       network: host
     container_name: api-server
+    # Every service needs a restart policy: without one Docker leaves it down
+    # after the VPS reboots or loses power.
+    restart: unless-stopped
     ports:
       - "8088:8080"
     environment:
@@ -99,6 +103,7 @@ services:
   mongo:
     image: docker.arvancloud.ir/mongo:6.0
     container_name: mongodb
+    restart: unless-stopped
     ports:
       - "127.0.0.1:27017:27017"
     environment:
